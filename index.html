@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entre tantas estrelas</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050611;color:#fff;font-family:Georgia,'Times New Roman',serif}
+body{background:radial-gradient(ellipse at 50% 45%,#17152d 0,#090a18 45%,#03040b 100%);display:flex;align-items:center;justify-content:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;z-index:1;text-align:center;width:min(92vw,650px);padding:24px;display:flex;flex-direction:column;align-items:center}
+.small{letter-spacing:4px;text-transform:uppercase;color:#c6b9e8;font:11px system-ui;opacity:.85}
+h1{font-weight:400;font-size:clamp(28px,7vw,48px);margin:18px 0 12px;line-height:1.15}
+p{font-size:clamp(16px,4vw,19px);line-height:1.75;color:#ded9eb;max-width:540px}
+#heart{width:min(65vw,280px);height:min(65vw,280px);margin:8px auto 16px;position:relative;cursor:pointer;filter:drop-shadow(0 0 22px #ff477a66);transition:transform .3s}
+#heart:hover{transform:scale(1.04)}
+#heart svg{width:100%;height:100%;overflow:visible}
+.heart-shape{fill:url(#grad);stroke:#ffb1cb;stroke-width:.7;transform-origin:center;animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(.96)}50%{transform:scale(1.045)}}
+button{border:1px solid #d99cbf;background:#ffffff0c;color:#fff;border-radius:99px;padding:13px 23px;letter-spacing:1px;font:14px system-ui;cursor:pointer;backdrop-filter:blur(8px);transition:.25s}
+button:hover{background:#ffffff1c;transform:translateY(-2px)}
+#message{opacity:0;max-height:0;overflow:hidden;transition:opacity 1.5s,max-height 1.5s;margin-top:10px}
+#message.show{opacity:1;max-height:500px}
+#message p{margin:8px auto}
+.signature{color:#f4b6d2;font-style:italic;margin-top:18px}
+.hint{font:12px system-ui;color:#9c94b8;margin-top:15px}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<main>
+<div class="small">um pequeno universo pra você</div>
+<h1>Entre tantas estrelas…</h1>
+<p>Algumas coisas bonitas não precisam de uma grande explicação.</p>
+<div id="heart" role="button" tabindex="0" aria-label="Toque no coração para revelar uma mensagem">
+<svg viewBox="0 0 200 190" aria-hidden="true">
+<defs><linearGradient id="grad" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ff8ab4"/><stop offset=".5" stop-color="#f43d78"/><stop offset="1" stop-color="#9d245b"/></linearGradient></defs>
+<path class="heart-shape" d="M100 174 C82 156 18 111 18 60 C18 19 69 4 100 45 C131 4 182 19 182 60 C182 111 118 156 100 174Z"/>
+</svg>
+</div>
+<button id="reveal">Toque no coração</button>
+<div id="message">
+<p>Se eu pudesse guardar alguns momentos em constelações, talvez guardasse aqueles em que estive com você.</p>
+<p>Não é uma promessa, nem uma cobrança. Só queria que você soubesse que sua presença tem deixado meus dias um pouco mais bonitos.</p>
+<p class="signature">— feito com carinho ♡</p>
+</div>
+<div class="hint" id="hint">Há uma mensagem escondida aqui.</div>
+</main>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let w,h,dpr,stars=[];
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);stars=Array.from({length:Math.min(260,Math.floor(w*h/4500))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4+.25,a:Math.random()*.7+.15,s:Math.random()*.006+.002,phase:Math.random()*6.28}))}
+function draw(){ctx.clearRect(0,0,w,h);for(const s of stars){s.phase+=s.s;let a=s.a*(.55+.45*Math.sin(s.phase));ctx.fillStyle=`rgba(224,214,255,${a})`;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.28);ctx.fill()}requestAnimationFrame(draw)}
+addEventListener('resize',resize);resize();draw();
+const heart=document.getElementById('heart'),btn=document.getElementById('reveal'),msg=document.getElementById('message'),hint=document.getElementById('hint');
+function open(){msg.classList.add('show');hint.textContent='';btn.textContent='♡';burst()}
+heart.addEventListener('click',open);heart.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});btn.addEventListener('click',open);
+function burst(){for(let i=0;i<65;i++){let x=w/2,y=h/2;let ang=Math.random()*Math.PI*2,vel=Math.random()*2.8+1;let life=0;let el={x,y,vx:Math.cos(ang)*vel,vy:Math.sin(ang)*vel,life:0};particles.push(el)}}
+let particles=[];function animParticles(){ctx.save();for(let i=particles.length-1;i>=0;i--){let q=particles[i];q.x+=q.vx;q.y+=q.vy;q.vx*=.98;q.vy*=.98;q.life++;ctx.fillStyle=`rgba(255,${130+Math.floor(Math.random()*60)},190,${Math.max(0,1-q.life/70)})`;ctx.beginPath();ctx.arc(q.x,q.y,2.1,0,Math.PI*2);ctx.fill();if(q.life>70)particles.splice(i,1)}ctx.restore();requestAnimationFrame(animParticles)}animParticles();
+</script>
+</body></html>
